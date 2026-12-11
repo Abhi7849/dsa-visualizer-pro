@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Visualizer Pro — Sorting · Pathfinding · Graphs · BST</title>
+<meta name="description" content="Interactive, dependency-free visualizer for sorting, grid pathfinding, graph traversal and binary search trees, with step controls, live counters and synced pseudocode.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◈</span><div><h1>DSA Visualizer <span>Pro</span></h1><p>See algorithms think — step by step.</p></div></div>
+  <nav class="tabs" role="tablist" aria-label="Visualizer modes">
+    <button class="tab active" data-mode="sorting" role="tab">Sorting</button>
+    <button class="tab" data-mode="pathfinding" role="tab">Pathfinding</button>
+    <button class="tab" data-mode="graph" role="tab">Graph</button>
+    <button class="tab" data-mode="bst" role="tab">BST</button>
+  </nav>
+</header>
+
+<main>
+  <!-- shared player -->
+  <section class="player card" aria-label="Playback controls">
+    <div class="player-btns">
+      <button id="btnReset" title="Reset to first step">⟲ Reset</button>
+      <button id="btnPrev" title="Step back">⏮ Back</button>
+      <button id="btnPlay" class="primary" title="Play / pause">▶ Play</button>
+      <button id="btnNext" title="Step forward">Step ⏭</button>
+    </div>
+    <label class="speed">Speed <input type="range" id="speed" min="1" max="100" value="55"> <span id="speedLabel">1.0×</span></label>
+    <div class="progress-wrap"><div id="progressBar"></div></div>
+    <span id="stepLabel" class="muted">Step 0 / 0</span>
+  </section>
+
+  <div class="layout">
+    <section class="stage card">
+      <!-- SORTING -->
+      <div class="panel active" id="panel-sorting">
+        <div class="controls">
+          <label>Algorithm <select id="sortAlgo">
+            <option value="bubble">Bubble Sort</option><option value="insertion">Insertion Sort</option>
+            <option value="merge">Merge Sort</option><option value="quick">Quick Sort</option></select></label>
+          <label>Size <input type="range" id="sortSize" min="6" max="60" value="28"> <span id="sortSizeLabel">28</span></label>
+          <button id="btnNewArray">🎲 New array</button>
+          <label class="grow">Custom <input id="customArray" type="text" placeholder="e.g. 42, 7, 19, 3, 88"></label>
+          <button id="btnCustomArray">Use</button>
+        </div>
+        <div id="bars" class="bars" aria-label="Sorting bars"></div>
+        <div class="legend"><span><i class="sw compare"></i>comparing</span><span><i class="sw swap"></i>swapping/writing</span><span><i class="sw pivot"></i>pivot/key</span><span><i class="sw sorted"></i>in place</span></div>
+      </div>
+
+      <!-- PATHFINDING -->
+      <div class="panel" id="panel-pathfinding">
+        <div class="controls">
+          <label>Algorithm <select id="pathAlgo">
+            <option value="bfs">BFS (unweighted)</option><option value="dijkstra">Dijkstra (weighted)</option>
+            <option value="astar" selected>A* (weighted + heuristic)</option></select></label>
+          <label>Draw <select id="drawMode">
+            <option value="wall">🧱 Wall</option><option value="weight">🏋️ Weight (cost 5)</option>
+            <option value="start">🟢 Start</option><option value="end">🎯 End</option><option value="erase">⌫ Erase</option></select></label>
+          <button id="btnMaze">🧩 Random maze</button>
+          <button id="btnClearWalls">Clear walls</button>
+          <button id="btnRunPath" class="primary">Run</button>
+        </div>
+        <p class="hint">Click / drag on the grid to draw. Then press <b>Run</b> and use the player above.</p>
+        <div id="grid" class="grid" aria-label="Pathfinding grid"></div>
+        <div class="legend"><span><i class="sw start"></i>start</span><span><i class="sw end"></i>end</span><span><i class="sw wall"></i>wall</span><span><i class="sw weight"></i>weight ×5</span><span><i class="sw visited"></i>visited</span><span><i class="sw path"></i>path</span></div>
+      </div>
+
+      <!-- GRAPH -->
+      <div class="panel" id="panel-graph">
+        <div class="controls">
+          <label>Traversal <select id="graphAlgo"><option value="bfs">BFS</option><option value="dfs">DFS</option></select></label>
+          <label>Nodes <input type="range" id="graphSize" min="5" max="16" value="9"> <span id="graphSizeLabel">9</span></label>
+          <button id="btnRandomGraph">🎲 Random graph</button>
+          <button id="btnAddNode">＋ Node</button>
+          <label><input type="checkbox" id="edgeMode"> Add-edge mode (click 2 nodes)</label>
+          <button id="btnRunGraph" class="primary">Run</button>
+        </div>
+        <p class="hint">Click a node to set it as the start (gold). In add-edge mode, click two nodes to connect them.</p>
+        <canvas id="graphCanvas" width="900" height="520" aria-label="Graph canvas"></canvas>
+        <p class="order-line">Visit order: <span id="graphOrder">—</span></p>
+      </div>
+
+      <!-- BST -->
+      <div class="panel" id="panel-bst">
+        <div class="controls">
+          <label>Value <input id="bstValue" type="number" min="1" max="999" value="42"></label>
+          <button id="btnBstInsert" class="primary">Insert</button>
+          <button id="btnBstSearch">Search</button>
+          <button id="btnBstDelete">Delete</button>
+          <button id="btnBstRandom">🎲 Random tree</button>
+          <button id="btnBstInorder">▶ Inorder walk</button>
+          <button id="btnBstClear">Clear</button>
+        </div>
+        <canvas id="bstCanvas" width="900" height="520" aria-label="BST canvas"></canvas>
+        <p class="order-line">Inorder (always sorted): <span id="bstInorder">—</span></p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2 id="algoName">Bubble Sort</h2>
+        <dl class="complexity">
+          <div><dt>Time</dt><dd id="cxTime">—</dd></div>
+          <div><dt>Space</dt><dd id="cxSpace">—</dd></div>
+          <div><dt>Stable</dt><dd id="cxStable">—</dd></div>
+        </dl>
+        <div class="counters">
+          <div><span id="cntComparisons">0</span><label>comparisons</label></div>
+          <div><span id="cntSwaps">0</span><label id="cntSwapsLabel">swaps / writes</label></div>
+          <div><span id="cntVisited">0</span><label>visited</label></div>
+        </div>
+        <p id="message" class="message">Pick an algorithm and press Play.</p>
+      </section>
+      <section class="card">
+        <h3>Pseudocode</h3>
+        <ol id="pseudocode" class="pseudocode"></ol>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer>Built with vanilla HTML/CSS/JS — zero dependencies. Logic is unit-tested in Node (<code>node tests/run_tests.js</code>).</footer>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
